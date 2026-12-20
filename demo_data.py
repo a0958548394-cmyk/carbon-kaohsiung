@@ -69,13 +69,13 @@ SAMPLE_TRIPS = {
 }
 
 def demo_month(seed=7):
-    """產生「一家人一個月」的模擬行程紀錄，給勳章頁示範用（2 大人、開車族、假日、熱門景點路邊停車）"""
+    """產生「一家人一個月」的模擬行程紀錄，給勳章頁示範用（2 大人、開車族、假日、停車場停車）"""
     rng = random.Random(seed)
     records = []
     for day in range(14):
         name = rng.choice(list(SAMPLE_TRIPS))
         t = SAMPLE_TRIPS[name]
-        r = compare(t["segments"], "自用小客車", 2, 0, 0, True, "假日熱門景點", "熱門景點路邊（駁二周邊最高價）", t["stay_hours"])
+        r = compare(t["segments"], "自用小客車", 2, 0, 0, True, "假日熱門景點", "停車場", t["stay_hours"])
         _, co2, _ = compare_with(t["segments"], "自用小客車")
         records.append({"name": name, "segments": t["segments"], "money": r["money_saved"],
                         "minutes": max(r["minutes_saved"], 0), "co2_g": co2})

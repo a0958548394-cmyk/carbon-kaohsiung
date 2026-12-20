@@ -172,9 +172,10 @@ if page == PAGES[0]:
         if counts["計程車"]:
             taxi_night = st.toggle("夜間搭車（23:00～06:00，加 2 成）", key="taxi_night", persist_state="session")
         scenario = st.selectbox("出發時段", list(SCENARIOS), index=1, key="scenario", persist_state="session")
-        parking_level = st.selectbox("附近停車場", list(PARKING_LEVELS), key="parking_level",
-                                     format_func=lambda n: n.replace("（最高價）", "").replace("最高價", ""),
-                                     persist_state="session", disabled=(counts["自用小客車"] == 0))
+        parking_level = "停車場"      # 所有行程都用同一個停車費率（在 costs.py 設定）
+        parking = PARKING_LEVELS[parking_level]
+        if counts["自用小客車"]:
+            st.markdown(f"🅿️ 停車場（每 30 分 {parking['half_hour']} 元，單日最高 {parking['daily_max']} 元）")
         full_day = st.toggle("停整天", value=False, key="full_day", persist_state="session",
                              disabled=(counts["自用小客車"] == 0))
     who_text = f"{adults} 位大人" + (f"、{children} 位兒童" if children else "")
@@ -249,9 +250,9 @@ if page == PAGES[0]:
                 detail(side_time, "時間", "分鐘")
             if len(r["sides"]) > 1:
                 st.caption(f"好幾種車一起出門時，時間以最慢的{SHORT[r['slowest']]}計算，因為大家要等到齊。")
-            st.caption("⚠️ 開車／騎車的花費與時間一律以查到的最高值計算。"
-                       "油價：中油 2026/12 公告 98 無鉛 34.7 元；駁二周邊路邊停車：每 30 分 40 元、單日最高 640 元；"
-                       "熱門商圈民營停車場：每半小時 50 元、假日當日最高 2400 元；機車停車：單日最高 30 元；"
+            st.caption("⚠️ 除了汽車停車費，開車／騎車的其他花費與時間以查到的最高值計算。"
+                       "油價：中油 2026/12 公告 98 無鉛 34.7 元；汽車停車：所有行程都以每 30 分 50 元、單日最高 400 元計；"
+                       "機車停車：單日最高 30 元；"
                        "車速：TomTom 高雄市中心每 10 公里約 26 分鐘；時間價值：2027 最低時薪 205 元。"
                        "油耗、耗損、等車、找車位與排隊時間為估計值。")
             if counts["計程車"]:
